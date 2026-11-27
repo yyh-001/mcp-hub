@@ -38,7 +38,7 @@ npm start              # 面板 + 全部服务
 npm run start:simple   # 只带 simple-bash-fs
 ```
 
-Windows 下也可以双击 `start-mcp-hub.bat`。
+Windows 下也可以双击 `start-deskport.bat`。
 
 面板地址：<http://127.0.0.1:3300>
 
