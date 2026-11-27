@@ -1,4 +1,4 @@
-# MCP-Hub
+# DeskPort
 
 把本机的 **bash 与文件系统** 做成标准 MCP 服务，并给它们配上 OAuth 2.1 授权、一个本地网页控制台，以及可选的公网隧道。
 
@@ -19,8 +19,8 @@
 ## 快速开始
 
 ```bash
-git clone https://github.com/yyh-001/mcp-hub.git
-cd mcp-hub
+git clone https://github.com/yyh-001/DeskPort.git
+cd DeskPort
 npm install
 ```
 

@@ -867,7 +867,7 @@ process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
 
 server.listen(HUB_PORT, "127.0.0.1", () => {
-  console.log(`MCP Hub Control Panel listening on http://127.0.0.1:${HUB_PORT}`);
+  console.log(`DeskPort Control Panel listening on http://127.0.0.1:${HUB_PORT}`);
   const autoIdx = process.argv.indexOf("--autostart");
   if (autoIdx >= 0) {
     const target = process.argv[autoIdx + 1];
