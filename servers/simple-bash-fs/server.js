@@ -2,6 +2,7 @@ import http from "node:http";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -23,9 +24,67 @@ const ICON_PNG_DATA_URI = ICON_PNG_BUF
   : null;
 const SKIP_DIRS = new Set(["node_modules", ".git", "__pycache__", ".next", "dist", "build", ".venv", "venv"]);
 
+/** 默认工作区：有 ~/Desktop 就用桌面，否则用主目录 */
+function defaultWorkspaceEntry() {
+  const home = os.homedir();
+  try {
+    const desktop = path.join(home, "Desktop");
+    if (fs.statSync(desktop).isDirectory()) {
+      return { id: "desktop", name: "桌面", path: desktop };
+    }
+  } catch {
+    // 没有 Desktop 目录，退回主目录
+  }
+  return { id: "home", name: "主目录", path: home };
+}
+
+/** 首次启动自动生成的默认配置（不含任何写死的本机路径） */
+function defaultConfig() {
+  const ws = defaultWorkspaceEntry();
+  return {
+    port: 3334,
+    defaultWorkspace: ws.id,
+    restrictToWorkspaces: true,
+    workspaces: [{ id: ws.id, name: ws.name, path: ws.path }],
+    defaultShell: "bash",
+    defaultTimeoutSec: 60,
+    maxOutputChars: 20000,
+  };
+}
+
+/** 读配置；缺失或损坏时生成默认配置写盘（父目录不存在则递归创建） */
+function readConfigFile() {
+  try {
+    return JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
+  } catch (err) {
+    const missing = err.code === "ENOENT";
+    const cfg = defaultConfig();
+    try {
+      fs.mkdirSync(path.dirname(CONFIG_PATH), { recursive: true });
+      if (!missing) {
+        // 损坏的旧文件留一份备份，别把用户手写的内容直接冲掉
+        try {
+          fs.copyFileSync(CONFIG_PATH, `${CONFIG_PATH}.bak`);
+        } catch {
+          // 备份失败不影响启动
+        }
+      }
+      fs.writeFileSync(CONFIG_PATH, `${JSON.stringify(cfg, null, 2)}\n`, "utf8");
+      console.log(
+        missing
+          ? "[config] 未找到 config.json，已生成默认配置"
+          : `[config] config.json 解析失败（${err.message}），已生成默认配置（旧文件备份为 config.json.bak）`
+      );
+    } catch (writeErr) {
+      console.warn(`[config] 生成默认配置失败：${writeErr.message}，本次使用内存默认值启动`);
+    }
+    return cfg;
+  }
+}
+
 function loadConfig() {
-  const cfg = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
-  const fallbackRoot = path.resolve(cfg.defaultCwd || "C:\\Users\\your-name\\Desktop\\test");
+  const cfg = readConfigFile();
+  const fallbackRoot = defaultWorkspaceEntry().path;
   const rawWorkspaces =
     Array.isArray(cfg.workspaces) && cfg.workspaces.length > 0
       ? cfg.workspaces

@@ -24,12 +24,7 @@ cd DeskPort
 npm install
 ```
 
-复制示例配置，把 `path` 改成你自己的目录——服务只能在这些目录里读写：
-
-```bash
-cp servers/simple-bash-fs/config.example.json servers/simple-bash-fs/config.json
-cp servers/dsh-superagent/workspaces.example.json servers/dsh-superagent/workspaces.json
-```
+首次启动会自动生成一份默认配置（`servers/simple-bash-fs/config.json`、`servers/dsh-superagent/workspaces.json`），工作区默认指向 `~/Desktop`（没有就指到主目录），不用手动复制示例文件。想换成自己的目录或改端口，直接编辑生成后的那两个 json；`*.example.json` 只是参考样例。
 
 启动：
 

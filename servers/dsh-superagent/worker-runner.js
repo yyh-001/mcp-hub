@@ -1,10 +1,36 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { EventEmitter } from "node:events";
 import { spawn } from "node:child_process";
 
 const TERMINAL_STATUSES = new Set(["done", "failed", "cancelled", "interrupted", "needs_human"]);
+
+/** 默认工作区：有 ~/Desktop 就用桌面，否则用主目录 */
+function defaultWorkspaceEntry() {
+  const home = os.homedir();
+  try {
+    const desktop = path.join(home, "Desktop");
+    if (fs.statSync(desktop).isDirectory()) {
+      return { id: "desktop", path: desktop, description: "桌面（默认工作区）" };
+    }
+  } catch {
+    // 没有 Desktop 目录，退回主目录
+  }
+  return { id: "home", path: home, description: "主目录（默认工作区）" };
+}
+
+/** 首次启动自动生成的默认配置（不含任何写死的本机路径） */
+function defaultWorkspacesConfig() {
+  return {
+    maxConcurrentWorkers: 2,
+    defaultTimeoutSec: 300,
+    defaultPermissionMode: "read-only",
+    allowedPermissionModes: ["read-only", "workspace-write"],
+    workspaces: [defaultWorkspaceEntry()],
+  };
+}
 
 export class WorkerRunner extends EventEmitter {
   constructor({ db, configPath, patchPath, logsDir }) {
@@ -77,9 +103,38 @@ export class WorkerRunner extends EventEmitter {
     });
   }
 
+  /** 读配置；缺失或损坏时生成默认 workspaces.json 写盘 */
+  readConfigFile() {
+    try {
+      return JSON.parse(fs.readFileSync(this.configPath, "utf8"));
+    } catch (err) {
+      const missing = err.code === "ENOENT";
+      const cfg = defaultWorkspacesConfig();
+      try {
+        fs.mkdirSync(path.dirname(this.configPath), { recursive: true });
+        if (!missing) {
+          // 损坏的旧文件留一份备份
+          try {
+            fs.copyFileSync(this.configPath, `${this.configPath}.bak`);
+          } catch {
+            // 备份失败不影响启动
+          }
+        }
+        fs.writeFileSync(this.configPath, `${JSON.stringify(cfg, null, 2)}\n`, "utf8");
+        console.log(
+          missing
+            ? "[config] 未找到 workspaces.json，已生成默认配置"
+            : `[config] workspaces.json 解析失败（${err.message}），已生成默认配置（旧文件备份为 workspaces.json.bak）`
+        );
+      } catch (writeErr) {
+        console.warn(`[config] 生成默认配置失败：${writeErr.message}，本次使用内存默认值启动`);
+      }
+      return cfg;
+    }
+  }
+
   loadConfig() {
-    const raw = fs.readFileSync(this.configPath, "utf8");
-    const cfg = JSON.parse(raw);
+    const cfg = this.readConfigFile();
     return {
       maxConcurrentWorkers: Math.max(1, Number(cfg.maxConcurrentWorkers) || 2),
       defaultTimeoutSec: Math.max(30, Number(cfg.defaultTimeoutSec) || 300),

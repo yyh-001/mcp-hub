@@ -30,6 +30,8 @@ const runner = new WorkerRunner({
   patchPath: WORKER_PATCH_PATH,
   logsDir: LOGS_DIR,
 });
+// 首次启动没有 workspaces.json 时先生成默认配置，克隆下来即可直接跑
+runner.listWorkspaces();
 
 const sessions = new Map();
 
