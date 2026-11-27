@@ -1,0 +1,16 @@
+{
+  "maxConcurrentWorkers": 2,
+  "defaultTimeoutSec": 300,
+  "defaultPermissionMode": "read-only",
+  "allowedPermissionModes": [
+    "read-only",
+    "workspace-write"
+  ],
+  "workspaces": [
+    {
+      "id": "test",
+      "path": "C:\\Users\\your-name\\Desktop\\test",
+      "description": "Default local workspace"
+    }
+  ]
+}

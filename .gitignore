@@ -1,0 +1,19 @@
+# ===== 运行时数据：OAuth 令牌、配对记录、隧道凭据、日志 =====
+# 这些里面是活凭据和私人日志，绝对不要提交
+data/
+
+# ===== 本机路径配置（各留一份 .example 在库里）=====
+servers/simple-bash-fs/config.json
+servers/dsh-superagent/workspaces.json
+
+# ===== 依赖 =====
+node_modules/
+
+# ===== 杂项 =====
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

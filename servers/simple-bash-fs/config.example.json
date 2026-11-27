@@ -1,0 +1,15 @@
+{
+  "port": 3334,
+  "defaultWorkspace": "test",
+  "restrictToWorkspaces": true,
+  "workspaces": [
+    {
+      "id": "test",
+      "name": "测试目录",
+      "path": "C:\\Users\\your-name\\Desktop\\test"
+    }
+  ],
+  "defaultShell": "bash",
+  "defaultTimeoutSec": 60,
+  "maxOutputChars": 20000
+}

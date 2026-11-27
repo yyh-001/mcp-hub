@@ -1,0 +1,1467 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP Hub</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #09090b;
+      --surface: #111113;
+      --surface-2: #18181b;
+      --surface-hover: #222226;
+      --inset: #0c0c0e;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f4f4f5;
+      --text-2: #a1a1aa;
+      --text-3: #71717a;
+      --primary-bg: #f4f4f5;
+      --primary-fg: #09090b;
+      --primary-hover: #e4e4e7;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.12);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.12);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.28);
+      --log-ts: #52525b;
+      --log-err: #f87171;
+      --log-ok: #34d399;
+      --scroll-thumb: rgba(255, 255, 255, 0.14);
+    }
+
+    [data-theme="light"] {
+      --bg: #f7f7f8;
+      --surface: #ffffff;
+      --surface-2: #f4f4f5;
+      --surface-hover: #ececef;
+      --inset: #fafafa;
+      --border: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.15);
+      --text: #18181b;
+      --text-2: #52525b;
+      --text-3: #71717a;
+      --primary-bg: #18181b;
+      --primary-fg: #ffffff;
+      --primary-hover: #27272a;
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.10);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.10);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.09);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.04);
+      --log-ts: #a1a1aa;
+      --log-err: #dc2626;
+      --log-ok: #059669;
+      --scroll-thumb: rgba(0, 0, 0, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 32px 20px 52px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      background: var(--primary-bg);
+      color: var(--primary-fg);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .brand-sep {
+      color: var(--text-3);
+      margin: 0 2px;
+      font-weight: 400;
+    }
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-3);
+      font-weight: 400;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .local-tag {
+      font-size: 11.5px;
+      color: var(--text-3);
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .pair-banner {
+      background: var(--surface);
+      border: 1px solid var(--amber);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .pair-code {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      background: var(--inset);
+      border: 1px solid var(--border-strong);
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 22px 24px;
+      margin-bottom: 16px;
+    }
+    .hero-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .hero-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--text-3);
+      flex-shrink: 0;
+    }
+    .status-dot.online {
+      background: var(--green);
+      box-shadow: 0 0 0 3px var(--green-soft);
+    }
+    .status-dot.starting {
+      background: var(--amber);
+      box-shadow: 0 0 0 3px var(--amber-soft);
+    }
+
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .meta-item strong {
+      color: var(--text);
+      font-weight: 500;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 11.5px;
+    }
+
+    /* Endpoint Box */
+    .endpoint {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--inset);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 10px 10px 14px;
+      margin-bottom: 18px;
+      transition: border-color 0.15s;
+    }
+    .endpoint:hover {
+      border-color: var(--border-strong);
+    }
+    .endpoint-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-3);
+      flex-shrink: 0;
+    }
+    .endpoint-url {
+      flex: 1;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 13px;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      user-select: all;
+    }
+    .endpoint-url.empty {
+      color: var(--text-3);
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+
+    /* Buttons */
+    .hero-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    button.btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, opacity 0.12s, transform 0.08s;
+    }
+    button.btn:hover { background: var(--surface-hover); }
+    button.btn:active { transform: scale(0.985); }
+    button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.btn-primary {
+      background: var(--primary-bg);
+      color: var(--primary-fg);
+      border-color: transparent;
+      font-weight: 600;
+    }
+    button.btn-primary:hover { background: var(--primary-hover); }
+    button.btn-danger {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: transparent;
+    }
+    button.btn-danger:hover {
+      background: rgba(239, 68, 68, 0.2);
+    }
+    button.btn-sm {
+      height: 29px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+    button.btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-2);
+    }
+    button.btn-ghost:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .tools-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .chip {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 11px;
+      color: var(--text-3);
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    /* Segmented Tabs */
+    .panel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .segmented {
+      display: inline-flex;
+      background: var(--inset);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+    .seg-btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-2);
+      background: transparent;
+      border: 0;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.12s, background 0.12s, box-shadow 0.12s;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+    }
+    .panel-body {
+      padding: 18px 20px;
+    }
+
+    /* Logs */
+    .log-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+    .log-console {
+      background: var(--inset);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      height: 310px;
+      overflow: auto;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+    .log-line {
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: var(--text-2);
+    }
+    .log-line .ts { color: var(--log-ts); margin-right: 8px; user-select: none; }
+    .log-line.err { color: var(--log-err); }
+    .log-line.ok { color: var(--log-ok); }
+    .log-console::-webkit-scrollbar { width: 6px; height: 6px; }
+    .log-console::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; }
+
+    /* Settings Rows (macOS / Linear style) */
+    .settings-group {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      background: var(--inset);
+    }
+    .settings-group-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-3);
+      margin: 0 0 8px 2px;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: 0; }
+    .setting-info { min-width: 0; }
+    .setting-label { font-size: 13px; font-weight: 500; color: var(--text); }
+    .setting-desc { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+    .setting-ctrl { flex-shrink: 0; width: 280px; max-width: 55%; display: flex; justify-content: flex-end; }
+    .input, .select {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12.5px;
+      transition: border-color 0.12s;
+    }
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: var(--text-2);
+    }
+
+    .ws-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ws-row:last-child { border-bottom: 0; }
+    .ws-main { min-width: 0; flex: 1; }
+    .ws-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ws-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .ws-id { font-family: "Cascadia Code", Consolas, monospace; font-size: 11px; color: var(--text-3); background: var(--surface-2); padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border); }
+    .ws-default-tag { font-size: 11px; font-weight: 600; color: var(--green); background: var(--green-soft); padding: 1px 7px; border-radius: 999px; }
+    .ws-path { font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; color: var(--text-2); margin-top: 3px; word-break: break-all; }
+    .ws-add-row {
+      display: grid;
+      grid-template-columns: auto 105px 125px 1fr auto;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+    @media (max-width: 640px) {
+      .ws-add-row { grid-template-columns: 1fr; }
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px; height: 22px;
+      cursor: pointer;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0;
+      background: var(--surface-hover);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      transition: background 0.18s, border-color 0.18s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 16px; height: 16px;
+      left: 2px; top: 2px;
+      border-radius: 50%;
+      background: var(--text-2);
+      transition: transform 0.18s, background 0.18s;
+    }
+    .switch input:checked + .slider {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+      background: #ffffff;
+    }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-3);
+      padding: 0 10px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-2);
+    }
+    tr:last-child td { border-bottom: 0; }
+    td code {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-3);
+      font-size: 13px;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 18px;
+      padding: 0 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+    .link-btn {
+      background: none; border: 0; padding: 0;
+      font-family: inherit; font-size: 12px;
+      color: var(--text-3); cursor: pointer;
+      transition: color 0.12s;
+    }
+    .link-btn:hover { color: var(--text); }
+
+    /* Folder Browser Modal */
+    .modal-mask {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px; z-index: 80;
+    }
+    .modal-mask.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 560px; max-height: 78vh;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h3 { margin: 0; font-size: 14.5px; font-weight: 600; }
+    .modal-bar {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--inset);
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    }
+    .modal-path {
+      width: 100%;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12px; color: var(--text);
+      padding: 6px 9px; border-radius: 7px;
+      background: var(--surface); border: 1px solid var(--border);
+      word-break: break-all;
+    }
+    .modal-list {
+      flex: 1; overflow: auto; padding: 6px 8px;
+      min-height: 220px; max-height: 340px;
+    }
+    .dir-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px; border-radius: 8px;
+      cursor: pointer; font-size: 13px; color: var(--text);
+      transition: background 0.1s;
+    }
+    .dir-item:hover { background: var(--surface-hover); }
+    .dir-item svg { color: var(--text-3); flex-shrink: 0; }
+    .modal-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--primary-bg);
+      color: var(--primary-fg);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 90;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .setting-row { flex-direction: column; align-items: stretch; }
+      .setting-ctrl { width: 100%; max-width: 100%; justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+        </div>
+        <span class="brand-name">MCP Hub</span>
+        <span class="brand-sep">/</span>
+        <span class="brand-sub" id="topSub">本地控制台</span>
+      </div>
+      <div class="topbar-right">
+        <span class="local-tag">
+          <span class="status-dot online" style="width:6px;height:6px;box-shadow:none"></span>
+          <span>127.0.0.1</span>
+          <span id="syncText" style="opacity:.7"></span>
+        </span>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="切换浅色 / 深色主题"></button>
+      </div>
+    </header>
+
+    <div id="pairBanner"></div>
+    <section class="card hero" id="hero"></section>
+
+    <section class="card">
+      <div class="panel-bar">
+        <div class="segmented" id="tabBtns"></div>
+        <div id="tabRight"></div>
+      </div>
+      <div class="panel-body" id="tabBody"></div>
+    </section>
+
+    <footer>
+      <span>数据本地持久化 · <code>mcp-hub/data</code></span>
+      <button class="link-btn" id="archiveToggleBtn" onclick="toggleArchive()"></button>
+    </footer>
+  </div>
+
+  <div class="modal-mask" id="folderModal" onclick="if(event.target===this)closeFolderModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>选择本地工作区文件夹</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeFolderModal()">关闭</button>
+      </div>
+      <div class="modal-bar" id="folderBar"></div>
+      <div class="modal-list" id="folderList"></div>
+      <div class="modal-foot">
+        <span style="font-size:12px;color:var(--text-3)">点击目录进入，确认后点右侧按钮</span>
+        <div class="btn-group">
+          <button class="btn btn-sm" onclick="closeFolderModal()">取消</button>
+          <button class="btn btn-primary btn-sm" onclick="confirmPickedFolder()">选择当前文件夹</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let state = null;
+    let selectedId = "simple";
+    let activeTab = "logs";
+    let logSource = "server"; // "server" | "tunnel"
+    let settingsDirty = false;
+    let copiedFlag = false;
+    let toastTimer = null;
+
+    // Theme init
+    const savedTheme = localStorage.getItem("mcp_hub_theme") || "dark";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    renderThemeIcon();
+
+    function renderThemeIcon() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.getElementById("themeBtn").innerHTML = isDark
+        ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+        : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("mcp_hub_theme", next);
+      renderThemeIcon();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function esc(s) {
+      return String(s ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function fmtTime(ts) {
+      if (!ts) return "—";
+      return new Date(ts).toLocaleString("zh-CN", { hour12: false });
+    }
+
+    async function api(path, method = "POST", body = null) {
+      const opts = { method, headers: {} };
+      if (body !== null) {
+        opts.headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(path, opts);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "请求失败");
+      return data;
+    }
+
+    async function runAction(id, action, label) {
+      try {
+        await api(`/api/profile/${id}/${action}`, "POST");
+        showToast(label);
+        await fetchState(true);
+      } catch (e) {
+        showToast("失败: " + e.message);
+      }
+    }
+
+    async function copyUrl(text) {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      copiedFlag = true;
+      renderHero();
+      showToast("已复制到剪贴板");
+      setTimeout(() => { copiedFlag = false; renderHero(); }, 1600);
+    }
+
+    function selectTab(tab) {
+      activeTab = tab;
+      settingsDirty = false;
+      renderWorkspace();
+    }
+
+    function selectLogSource(src) {
+      logSource = src;
+      renderWorkspace();
+    }
+
+    function toggleArchive() {
+      selectedId = selectedId === "simple" ? "superagent" : "simple";
+      settingsDirty = false;
+      activeTab = "logs";
+      render(true);
+    }
+
+    function tunnelShortName(mode) {
+      if (mode === "ngrok") return "ngrok";
+      if (mode === "named") return "Cloudflare Fixed";
+      return "Cloudflare Quick";
+    }
+
+    function renderHero() {
+      const p = state.profiles[selectedId];
+      const tc = state.tunnelConfig;
+      const srvOn = p.server.status === "running";
+      const tunOn = p.tunnel.status === "running";
+      const tunStarting = p.tunnel.status === "starting";
+      const anyOn = srvOn || tunOn || tunStarting;
+
+      const dotClass = srvOn && tunOn ? "online" : (srvOn || tunStarting) ? "starting" : "";
+      const stateLabel = srvOn && tunOn ? "在线" : srvOn ? "仅本地运行" : "已停止";
+
+      document.getElementById("topSub").textContent =
+        selectedId === "simple" ? "Bash & 文件读写" : "DSH Super-agent（归档）";
+
+      const wsList = Array.isArray(p.config?.workspaces) ? p.config.workspaces : [];
+      const curWsId = p.config?.defaultWorkspace || (wsList[0]?.id || "");
+      const wsSwitcher =
+        p.id === "simple" && wsList.length > 0
+          ? `<span class="meta-item">工作区
+              <select class="select" style="width:auto;height:26px;font-size:11.5px;padding:0 8px;" onchange="switchDefaultWorkspace(this.value)">
+                ${wsList.map((w) => `<option value="${esc(w.id)}" ${w.id === curWsId ? "selected" : ""}>${esc(w.name)} (${esc(w.id)})</option>`).join("")}
+              </select>
+            </span>`
+          : "";
+
+      document.getElementById("hero").innerHTML = `
+        <div class="hero-head">
+          <div class="hero-title-group">
+            <span class="status-dot ${dotClass}"></span>
+            <h2 class="hero-title">${esc(p.name)}</h2>
+          </div>
+          <div class="meta-strip">
+            <span class="meta-item">状态 <strong>${stateLabel}</strong></span>
+            <span class="meta-item">端口 <strong>:${p.port}</strong></span>
+            <span class="meta-item">隧道 <strong>${tunnelShortName(tc.mode)}</strong></span>
+            ${wsSwitcher}
+          </div>
+        </div>
+
+        <div class="endpoint">
+          <span class="endpoint-label">MCP URL</span>
+          <span class="endpoint-url ${p.tunnel.mcpUrl ? "" : "empty"}">${esc(p.tunnel.mcpUrl || "启动隧道后显示公网接入地址")}</span>
+          <button class="btn btn-primary btn-sm" ${p.tunnel.mcpUrl ? "" : "disabled"} onclick="copyUrl('${esc(p.tunnel.mcpUrl || "")}')">
+            ${copiedFlag
+              ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>已复制`
+              : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>复制`}
+          </button>
+        </div>
+
+        <div class="hero-foot">
+          <div class="btn-group">
+            ${anyOn
+              ? `<button class="btn btn-danger" onclick="runAction('${p.id}','all/stop','已停止服务与隧道')">停止</button>`
+              : `<button class="btn btn-primary" onclick="runAction('${p.id}','all/start','正在启动服务与隧道...')">启动</button>`
+            }
+            ${srvOn
+              ? `<button class="btn" onclick="runAction('${p.id}','server/restart','已重启服务')">重启服务</button>`
+              : `<button class="btn" onclick="runAction('${p.id}','server/start','已启动本地服务')">仅启服务</button>`
+            }
+            ${(tunOn || tunStarting)
+              ? `<button class="btn btn-ghost" onclick="runAction('${p.id}','tunnel/stop','已断开隧道')">断开隧道</button>`
+              : `<button class="btn btn-ghost" onclick="runAction('${p.id}','tunnel/start','正在连接隧道...')">连接隧道</button>`
+            }
+          </div>
+          <div class="tools-list">
+            ${p.tools.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("archiveToggleBtn").textContent =
+        selectedId === "simple" ? "查看归档：DSH 调度版" : "返回：极简 Bash + 文件";
+    }
+
+    function formatLogLines(lines) {
+      if (!lines || !lines.length) {
+        return `<div class="empty">暂无日志输出</div>`;
+      }
+      return lines.map((line) => {
+        const m = line.match(/^(\[\d{2}:\d{2}:\d{2}\])\s*(.*)$/);
+        const ts = m ? m[1] : "";
+        const msg = m ? m[2] : line;
+        let cls = "";
+        if (/err|error|fail|exited with code [1-9]/i.test(msg)) cls = "err";
+        else if (/started tunnel|listening on|established|ready|Issued token/i.test(msg)) cls = "ok";
+        return `<div class="log-line ${cls}">${ts ? `<span class="ts">${esc(ts)}</span>` : ""}${esc(msg)}</div>`;
+      }).join("");
+    }
+
+    function renderWorkspace() {
+      const p = state.profiles[selectedId];
+      const tc = state.tunnelConfig;
+
+      const tabs = [
+        { id: "logs", label: "日志" },
+        { id: "settings", label: "设置" },
+        { id: "oauth", label: `授权 (${p.oauth.activeTokenCount})` },
+      ];
+
+      document.getElementById("tabBtns").innerHTML = tabs
+        .map((t) => `<button class="seg-btn ${activeTab === t.id ? "active" : ""}" onclick="selectTab('${t.id}')">${t.label}</button>`)
+        .join("");
+
+      const tabRight = document.getElementById("tabRight");
+      if (activeTab === "logs") {
+        tabRight.innerHTML = `<button class="btn btn-ghost btn-sm" onclick="runAction('${p.id}','logs/clear','日志已清空')">清空</button>`;
+      } else if (activeTab === "oauth") {
+        const hasTokens = (p.oauth.tokens || []).length > 0;
+        tabRight.innerHTML = `<button class="btn btn-danger btn-sm" ${hasTokens ? "" : "disabled"} onclick="revokeToken('${p.id}', null)">吊销全部</button>`;
+      } else {
+        tabRight.innerHTML = "";
+      }
+
+      const body = document.getElementById("tabBody");
+
+      if (activeTab === "logs") {
+        const lines = logSource === "server" ? p.server.logs : p.tunnel.logs;
+        const pid = logSource === "server" ? p.server.pid : p.tunnel.pid;
+        body.innerHTML = `
+          <div class="log-toolbar">
+            <div class="segmented">
+              <button class="seg-btn ${logSource === "server" ? "active" : ""}" onclick="selectLogSource('server')">MCP 服务</button>
+              <button class="seg-btn ${logSource === "tunnel" ? "active" : ""}" onclick="selectLogSource('tunnel')">${tunnelShortName(tc.mode)} 隧道</button>
+            </div>
+            <span style="font-size:11.5px;color:var(--text-3);font-family:Consolas,monospace;">PID ${pid || "—"}</span>
+          </div>
+          <div class="log-console" id="logConsole">${formatLogLines(lines)}</div>
+        `;
+        const c = document.getElementById("logConsole");
+        if (c) c.scrollTop = c.scrollHeight;
+        return;
+      }
+
+      if (activeTab === "settings") {
+        const cfg = p.config || {};
+        const wsList = Array.isArray(cfg.workspaces) && cfg.workspaces.length
+          ? cfg.workspaces
+          : [{ id: "test", name: "测试目录", path: cfg.defaultCwd || "C:\\Users\\your-name\\Desktop\\test" }];
+        const defWs = cfg.defaultWorkspace || wsList[0].id;
+        const restrictOn = Boolean(cfg.restrictToWorkspaces ?? cfg.restrictFilesToDefaultCwd);
+
+        body.innerHTML = `
+          ${p.id === "simple" ? `
+            <div class="settings-group-title">工作区管理（多目录切换 & 白名单）</div>
+            <div class="settings-group">
+              ${wsList.map((w) => `
+                <div class="ws-row">
+                  <div class="ws-main">
+                    <div class="ws-top">
+                      <span class="ws-name">${esc(w.name || w.id)}</span>
+                      <span class="ws-id">${esc(w.id)}</span>
+                      ${w.id === defWs ? `<span class="ws-default-tag">默认</span>` : ""}
+                    </div>
+                    <div class="ws-path">${esc(w.path)}</div>
+                  </div>
+                  <div class="btn-group">
+                    ${w.id !== defWs ? `<button class="btn btn-sm" onclick="switchDefaultWorkspace('${esc(w.id)}')">设为默认</button>` : ""}
+                    ${wsList.length > 1 ? `<button class="btn btn-danger btn-sm" onclick="removeWorkspace('${esc(w.id)}')">删除</button>` : ""}
+                  </div>
+                </div>
+              `).join("")}
+              <div class="ws-add-row">
+                <button class="btn btn-sm" style="height:34px;white-space:nowrap" id="pickFolderBtn" onclick="pickWorkspaceFolder()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                  选择文件夹
+                </button>
+                <input class="input" type="text" id="new_ws_id" placeholder="ID (自动生成)" oninput="settingsDirty=true" />
+                <input class="input" type="text" id="new_ws_name" placeholder="名称 (自动生成)" oninput="settingsDirty=true" />
+                <input class="input" type="text" id="new_ws_path" placeholder="点击左侧「选择文件夹」" readonly style="cursor:pointer" onclick="pickWorkspaceFolder()" />
+                <button class="btn btn-primary btn-sm" style="height:34px" onclick="addWorkspace()">+ 添加</button>
+              </div>
+            </div>
+
+            <div class="settings-group-title">本地执行权限</div>
+            <div class="settings-group">
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-label">仅限白名单工作区</div>
+                  <div class="setting-desc">开启后 Gemini 只能读写和运行上述工作区列表内的目录</div>
+                </div>
+                <div class="setting-ctrl">
+                  <label class="switch">
+                    <input type="checkbox" id="cfg_restrict" ${restrictOn ? "checked" : ""} onchange="settingsDirty=true" />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-label">默认 Shell</div>
+                  <div class="setting-desc">bash 工具未指定 shell 时使用的解释器</div>
+                </div>
+                <div class="setting-ctrl">
+                  <select class="select" id="cfg_defaultShell" onchange="settingsDirty=true">
+                    <option value="bash" ${cfg.defaultShell === "bash" ? "selected" : ""}>Git Bash</option>
+                    <option value="powershell" ${cfg.defaultShell === "powershell" ? "selected" : ""}>PowerShell</option>
+                    <option value="cmd" ${cfg.defaultShell === "cmd" ? "selected" : ""}>CMD</option>
+                  </select>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-label">命令超时（秒）</div>
+                  <div class="setting-desc">单条命令最长执行时间</div>
+                </div>
+                <div class="setting-ctrl">
+                  <input class="input" type="number" id="cfg_defaultTimeoutSec" value="${esc(cfg.defaultTimeoutSec || 60)}" oninput="settingsDirty=true" />
+                </div>
+              </div>
+            </div>
+            <div style="margin-bottom:22px;display:flex;justify-content:flex-end;">
+              <button class="btn btn-primary btn-sm" onclick="saveSimpleConfig()">保存权限设置</button>
+            </div>
+          ` : ""}
+
+          <div class="settings-group-title">公网固定隧道</div>
+          <div class="settings-group">
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">隧道方式</div>
+                <div class="setting-desc">切换后点「保存并切换隧道」立即生效</div>
+              </div>
+              <div class="setting-ctrl">
+                <select class="select" id="tun_mode" onchange="onTunnelModeChange()">
+                  <option value="ngrok" ${tc.mode === "ngrok" ? "selected" : ""}>ngrok 固定域名</option>
+                  <option value="quick" ${tc.mode === "quick" ? "selected" : ""}>Cloudflare 临时（免域名测速）</option>
+                  <option value="named" ${tc.mode === "named" ? "selected" : ""}>Cloudflare Named（自有域名永久固定）</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-row tun-opt-ngrok" style="${tc.mode === "ngrok" ? "" : "display:none"}">
+              <div class="setting-info">
+                <div class="setting-label">ngrok 固定域名</div>
+                <div class="setting-desc">填写 dev domain（不含 https://）</div>
+              </div>
+              <div class="setting-ctrl">
+                <input class="input" type="text" id="tun_ngrok_domain" value="${esc(tc.ngrokDomain || "")}" oninput="settingsDirty=true" />
+              </div>
+            </div>
+            <div class="setting-row tun-opt-ngrok" style="${tc.mode === "ngrok" ? "" : "display:none"}">
+              <div class="setting-info">
+                <div class="setting-label">ngrok Authtoken</div>
+                <div class="setting-desc">已保存 ${tc.hasNgrokAuthToken ? esc(tc.ngrokAuthTokenPreview) : "未配置"}，不修改请留空</div>
+              </div>
+              <div class="setting-ctrl">
+                <input class="input" type="text" id="tun_ngrok_token" value="" placeholder="••••••••••••" oninput="settingsDirty=true" />
+              </div>
+            </div>
+            <div class="setting-row tun-opt-named" style="${tc.mode === "named" ? "" : "display:none"}">
+              <div class="setting-info">
+                <div class="setting-label">Cloudflare Tunnel Token</div>
+                <div class="setting-desc">已保存 ${tc.hasToken ? esc(tc.tokenPreview) : "未配置"}（ID: ${esc(tc.tunnelId || "—")}），不修改请留空</div>
+              </div>
+              <div class="setting-ctrl">
+                <input class="input" type="text" id="tun_cf_token" value="" placeholder="••••••••••••" oninput="settingsDirty=true" />
+              </div>
+            </div>
+            <div class="setting-row tun-opt-named" style="${tc.mode === "named" ? "" : "display:none"}">
+              <div class="setting-info">
+                <div class="setting-label">绑定的固定域名（可选）</div>
+                <div class="setting-desc">留空会自动读取 Cloudflare 路由，也可手动填如 https://mcp.你的域名.com</div>
+              </div>
+              <div class="setting-ctrl">
+                <input class="input" type="text" id="tun_cf_url" value="${esc(tc.fixedUrls?.simple || "")}" placeholder="自动检测" oninput="settingsDirty=true" />
+              </div>
+            </div>
+            <div class="setting-row tun-opt-quick" style="${tc.mode === "quick" ? "" : "display:none"}">
+              <div class="setting-info">
+                <div class="setting-label">免配置临时隧道</div>
+                <div class="setting-desc">切换后自动生成临时 trycloudflare.com 网址（适合对比测速）</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button class="btn btn-sm" onclick="saveTunnelSettings(false)">仅保存</button>
+            <button class="btn btn-primary btn-sm" onclick="saveTunnelSettings(true)">保存并切换隧道</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (activeTab === "oauth") {
+        const tokens = p.oauth.tokens || [];
+        body.innerHTML = tokens.length ? `
+          <table>
+            <thead><tr><th>Token</th><th>类型</th><th>客户端</th><th>有效期至</th><th style="text-align:right">操作</th></tr></thead>
+            <tbody>
+              ${tokens.map((t) => `
+                <tr>
+                  <td><code>${esc(t.token_prefix)}</code></td>
+                  <td>${esc(t.token_type)}</td>
+                  <td><code>${esc(t.client_id || "—")}</code></td>
+                  <td>${t.expires_at ? (t.expired ? '<span style="color:var(--red)">已过期</span>' : fmtTime(t.expires_at)) : "长期"}</td>
+                  <td style="text-align:right"><button class="btn btn-danger btn-sm" onclick="revokeToken('${p.id}', '${esc(t.token_id)}')">吊销</button></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        ` : `<div class="empty">暂无已签发的 OAuth Token</div>`;
+      }
+    }
+
+    function getNormalizedSimpleConfig() {
+      const cur = state.profiles.simple.config || {};
+      const workspaces =
+        Array.isArray(cur.workspaces) && cur.workspaces.length
+          ? structuredClone(cur.workspaces)
+          : [{ id: "test", name: "测试目录", path: cur.defaultCwd || "C:\\Users\\your-name\\Desktop\\test" }];
+      return {
+        port: cur.port || 3334,
+        defaultWorkspace: cur.defaultWorkspace || workspaces[0].id,
+        restrictToWorkspaces: Boolean(cur.restrictToWorkspaces ?? cur.restrictFilesToDefaultCwd),
+        workspaces,
+        defaultShell: cur.defaultShell || "bash",
+        defaultTimeoutSec: cur.defaultTimeoutSec || 60,
+        maxOutputChars: cur.maxOutputChars || 20000,
+      };
+    }
+
+    async function switchDefaultWorkspace(wsId) {
+      const payload = getNormalizedSimpleConfig();
+      payload.defaultWorkspace = wsId;
+      try {
+        await api("/api/profile/simple/config", "PUT", payload);
+        settingsDirty = false;
+        showToast(`默认工作区已切换到 ${wsId}`);
+        await fetchState(true);
+      } catch (e) {
+        showToast("切换失败: " + e.message);
+      }
+    }
+
+    let browsingPath = "";
+
+    async function pickWorkspaceFolder() {
+      settingsDirty = true;
+      const curInput = document.getElementById("new_ws_path")?.value?.trim() || "";
+      document.getElementById("folderModal").classList.add("open");
+      await loadBrowseDir(curInput);
+    }
+
+    function closeFolderModal() {
+      document.getElementById("folderModal").classList.remove("open");
+    }
+
+    async function loadBrowseDir(targetPath = "") {
+      const listEl = document.getElementById("folderList");
+      listEl.innerHTML = `<div class="empty">读取目录中...</div>`;
+      try {
+        const res = await fetch(`/api/browse?path=${encodeURIComponent(targetPath)}`);
+        const data = await res.json();
+        browsingPath = data.current;
+
+        const bar = document.getElementById("folderBar");
+        const quickBtns = [
+          ...(data.shortcuts || []).map((s) => `<button class="btn btn-sm" onclick="loadBrowseDir('${esc(s.path.replaceAll("\\", "\\\\"))}')">${esc(s.label)}</button>`),
+          ...(data.drives || []).map((d) => `<button class="btn btn-ghost btn-sm" onclick="loadBrowseDir('${esc(d.replaceAll("\\", "\\\\"))}')">${esc(d)}</button>`),
+        ].join("");
+        bar.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;gap:5px;width:100%;align-items:center;">
+            ${data.parent ? `<button class="btn btn-sm" onclick="loadBrowseDir('${esc(data.parent.replaceAll("\\", "\\\\"))}')">↑ 上一级</button>` : ""}
+            ${quickBtns}
+          </div>
+          <div class="modal-path">${esc(data.current)}</div>
+        `;
+
+        if (data.error) {
+          listEl.innerHTML = `<div class="empty">无法读取此目录：${esc(data.error)}</div>`;
+          return;
+        }
+        if (!data.dirs.length) {
+          listEl.innerHTML = `<div class="empty">此目录下没有子文件夹，可直接点击右下角「选择当前文件夹」</div>`;
+          return;
+        }
+        listEl.innerHTML = data.dirs.map((d) => `
+          <div class="dir-item" onclick="loadBrowseDir('${esc(d.path.replaceAll("\\", "\\\\"))}')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span>${esc(d.name)}</span>
+          </div>
+        `).join("");
+      } catch (e) {
+        listEl.innerHTML = `<div class="empty">加载失败：${esc(e.message)}</div>`;
+      }
+    }
+
+    function confirmPickedFolder() {
+      if (!browsingPath) return;
+      const pathInput = document.getElementById("new_ws_path");
+      const idInput = document.getElementById("new_ws_id");
+      const nameInput = document.getElementById("new_ws_name");
+      pathInput.value = browsingPath;
+      const baseName = browsingPath.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || "workspace";
+      if (!nameInput.value.trim()) nameInput.value = baseName;
+      if (!idInput.value.trim()) {
+        const slug = baseName.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || ("ws-" + Date.now().toString(36).slice(-4));
+        idInput.value = slug;
+      }
+      closeFolderModal();
+      showToast("已选择文件夹，点击「+ 添加」生效");
+    }
+
+    async function addWorkspace() {
+      const id = document.getElementById("new_ws_id").value.trim();
+      const name = document.getElementById("new_ws_name").value.trim() || id;
+      const wsPath = document.getElementById("new_ws_path").value.trim();
+      if (!id || !wsPath) {
+        showToast("请填写工作区 ID 和本地路径");
+        return;
+      }
+      const payload = getNormalizedSimpleConfig();
+      if (payload.workspaces.some((w) => w.id.toLowerCase() === id.toLowerCase())) {
+        showToast(`工作区 ID "${id}" 已存在`);
+        return;
+      }
+      payload.workspaces.push({ id, name, path: wsPath });
+      try {
+        await api("/api/profile/simple/config", "PUT", payload);
+        settingsDirty = false;
+        showToast(`已添加工作区 ${name}`);
+        await fetchState(true);
+      } catch (e) {
+        showToast("添加失败: " + e.message);
+      }
+    }
+
+    async function removeWorkspace(wsId) {
+      const payload = getNormalizedSimpleConfig();
+      payload.workspaces = payload.workspaces.filter((w) => w.id !== wsId);
+      if (!payload.workspaces.length) {
+        showToast("至少保留一个工作区");
+        return;
+      }
+      if (payload.defaultWorkspace === wsId) {
+        payload.defaultWorkspace = payload.workspaces[0].id;
+      }
+      try {
+        await api("/api/profile/simple/config", "PUT", payload);
+        settingsDirty = false;
+        showToast(`已移除工作区 ${wsId}`);
+        await fetchState(true);
+      } catch (e) {
+        showToast("删除失败: " + e.message);
+      }
+    }
+
+    async function saveSimpleConfig() {
+      const payload = getNormalizedSimpleConfig();
+      payload.restrictToWorkspaces = document.getElementById("cfg_restrict").checked;
+      payload.defaultShell = document.getElementById("cfg_defaultShell").value;
+      payload.defaultTimeoutSec = Number(document.getElementById("cfg_defaultTimeoutSec").value) || 60;
+      try {
+        await api("/api/profile/simple/config", "PUT", payload);
+        settingsDirty = false;
+        showToast("已保存并即时生效");
+        await fetchState(true);
+      } catch (e) {
+        showToast("保存失败: " + e.message);
+      }
+    }
+
+    function onTunnelModeChange() {
+      settingsDirty = true;
+      const mode = document.getElementById("tun_mode").value;
+      document.querySelectorAll(".tun-opt-ngrok").forEach((el) => (el.style.display = mode === "ngrok" ? "" : "none"));
+      document.querySelectorAll(".tun-opt-named").forEach((el) => (el.style.display = mode === "named" ? "" : "none"));
+      document.querySelectorAll(".tun-opt-quick").forEach((el) => (el.style.display = mode === "quick" ? "" : "none"));
+    }
+
+    async function saveTunnelSettings(andSwitch = false) {
+      const payload = {
+        mode: document.getElementById("tun_mode").value,
+        ngrokDomain: document.getElementById("tun_ngrok_domain")?.value?.trim() || "",
+        ngrokAuthToken: document.getElementById("tun_ngrok_token")?.value?.trim() || "",
+        token: document.getElementById("tun_cf_token")?.value?.trim() || "",
+        fixedUrls: {
+          simple: document.getElementById("tun_cf_url")?.value?.trim() || "",
+        },
+      };
+      try {
+        await api("/api/tunnel-config", "PUT", payload);
+        settingsDirty = false;
+        if (andSwitch) {
+          showToast("正在切换隧道...");
+          await api(`/api/profile/${selectedId}/tunnel/stop`, "POST");
+          setTimeout(async () => {
+            try {
+              await api(`/api/profile/${selectedId}/tunnel/start`, "POST");
+              showToast("已切换到新隧道");
+              await fetchState(true);
+            } catch (err) {
+              showToast("启动失败: " + err.message);
+            }
+          }, 500);
+        } else {
+          showToast("隧道设置已保存");
+          await fetchState(true);
+        }
+      } catch (e) {
+        showToast("保存失败: " + e.message);
+      }
+    }
+
+    async function restartCurrentTunnel() {
+      await runAction(selectedId, "tunnel/stop", "正在重连隧道...");
+      setTimeout(() => runAction(selectedId, "tunnel/start", "隧道已重启"), 500);
+    }
+
+    async function copyRawText(text, msg = "已复制") {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      showToast(msg);
+    }
+
+    async function copyDirectPrompt() {
+      const p = state.profiles.simple;
+      const base = p.tunnel.publicUrl || `http://127.0.0.1:${p.port}`;
+      const key = p.config?.apiKey || "";
+      const prompt = [
+        `你可以通过你自带的终端（curl 或 Python requests）直接操作我本地电脑上的文件和命令，服务地址：${base}`,
+        `每次请求必须携带两个请求头：`,
+        `- X-API-Key: ${key}`,
+        `- ngrok-skip-browser-warning: true`,
+        ``,
+        `接口说明：`,
+        `1. 执行命令：POST ${base}/api/v1/exec  JSON={"command":"...","cwd":"可选","shell":"bash|powershell|cmd","timeoutSec":60}`,
+        `2. 列出目录：GET ${base}/api/v1/ls?path=.`,
+        `3. 下载文件（支持文本和二进制）：GET ${base}/api/v1/file?path=相对或绝对路径`,
+        `4. 上传/写入文件：PUT ${base}/api/v1/file?path=相对或绝对路径  Body=原始文件内容`,
+        `5. 删除文件：DELETE ${base}/api/v1/file?path=相对或绝对路径`,
+      ].join("\n");
+      await copyRawText(prompt, "已复制 Gemini 终端直连提示词");
+    }
+
+    async function rotateApiKey() {
+      try {
+        await api("/api/profile/simple/apikey/rotate", "POST");
+        showToast("已重置 Direct API Key（旧 Key 立即失效）");
+        await fetchState(true);
+      } catch (e) {
+        showToast("重置失败: " + e.message);
+      }
+    }
+
+    async function revokeToken(id, tokenId) {
+      try {
+        const res = await api(`/api/profile/${id}/oauth/revoke`, "POST", { tokenId });
+        showToast(`已吊销 ${res.deleted} 条 Token`);
+        await fetchState(true);
+      } catch (e) {
+        showToast("吊销失败: " + e.message);
+      }
+    }
+
+    function renderPairBanner() {
+      const pairs = state?.profiles?.simple?.pendingPairs || [];
+      const el = document.getElementById("pairBanner");
+      if (!pairs.length) {
+        el.innerHTML = "";
+        return;
+      }
+      el.innerHTML = pairs.map((pr) => {
+        const leftSec = Math.max(0, Math.round((pr.expires_at - state.now) / 1000));
+        return `
+          <div class="pair-banner">
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+              <span class="pair-code">${esc(pr.code)}</span>
+              <div>
+                <div style="font-size:13.5px;font-weight:600;color:var(--text);">新设备请求配对：${esc(pr.client_name)}</div>
+                <div style="font-size:12px;color:var(--text-3);margin-top:2px;">请核对聊天框中的 6 位配对码（剩余 ${leftSec}s）</div>
+              </div>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-danger btn-sm" onclick="handlePair('${esc(pr.pair_id)}','deny')">拒绝</button>
+              <button class="btn btn-primary btn-sm" onclick="handlePair('${esc(pr.pair_id)}','approve')">允许配对</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function handlePair(pairId, decision) {
+      try {
+        await api(`/api/profile/simple/pair/${decision}`, "POST", { pairId });
+        showToast(decision === "approve" ? "已批准配对，令牌已下发" : "已拒绝配对请求");
+        await fetchState(true);
+      } catch (e) {
+        showToast("操作失败: " + e.message);
+      }
+    }
+
+    function render(force = false) {
+      if (!state) return;
+      renderPairBanner();
+      renderHero();
+      if (force || !(activeTab === "settings" && settingsDirty)) {
+        renderWorkspace();
+      }
+    }
+
+    async function fetchState(force = false) {
+      try {
+        const res = await fetch("/api/state");
+        state = await res.json();
+        document.getElementById("syncText").textContent =
+          new Date(state.now).toLocaleTimeString("zh-CN", { hour12: false });
+        render(force);
+      } catch {
+        document.getElementById("syncText").textContent = "已断开";
+      }
+    }
+
+    fetchState(true);
+    setInterval(() => fetchState(false), 2000);
+  </script>
+</body>
+</html>
